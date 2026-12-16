@@ -87,14 +87,18 @@ jobs:
           echo "MangaDex preview:"
           sed -n '1,80p' "$MANGADEX_TARGET"
 
-      - name: Setup JDK 17
+      - name: Setup JDK 8 and 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: |
+            8
+            17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
 
       - name: Install Android SDK components
         shell: bash
@@ -148,7 +152,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pip install --user pillow
+          python3 -m pip install --user --break-system-packages pillow
 
           python3 - <<'PY'
           from pathlib import Path
