@@ -829,26 +829,26 @@ internal class MangaPuma(context: MangaLoaderContext) :
 		return resolveRscRefs(value, chunkCache, modelCache, guard)
 	}
 
-	private fun findPagePropsNode(node: Any?): JSONObject? = when (node) {
-		is JSONObject -> {
-			node.optJSONObject("pageProps")
-				?: node.takeIf { it.has("initialManga") || it.has("initialChapter") }
-				?: run {
-					for (key in node.keys()) {
-						val found = findPagePropsNode(node.opt(key))
-						if (found != null) return found
-					}
-					null
+	private fun findPagePropsNode(node: Any?): JSONObject? {
+		when (node) {
+			is JSONObject -> {
+				node.optJSONObject("pageProps")?.let { return it }
+				if (node.has("initialManga") || node.has("initialChapter")) {
+					return node
 				}
-		}
-		is JSONArray -> {
-			for (i in 0 until node.length()) {
-				val found = findPagePropsNode(node.opt(i))
-				if (found != null) return found
+				for (key in node.keys()) {
+					val found = findPagePropsNode(node.opt(key))
+					if (found != null) return found
+				}
 			}
-			null
+			is JSONArray -> {
+				for (i in 0 until node.length()) {
+					val found = findPagePropsNode(node.opt(i))
+					if (found != null) return found
+				}
+			}
 		}
-		else -> null
+		return null
 	}
 
 	// The site's author and tag params are lowercase slugs: uppercase or spaces make the
